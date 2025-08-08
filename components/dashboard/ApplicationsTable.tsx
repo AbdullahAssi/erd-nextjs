@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { useRouter } from "next/navigation"
+import { useRouter } from "@/lib/routing/router"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Badge } from "@/components/ui/badge"
@@ -26,7 +26,7 @@ interface ApplicationsTableProps {
 
 export function ApplicationsTable({ applications, isLoading, onRefresh }: ApplicationsTableProps) {
   const [searchTerm, setSearchTerm] = useState("")
-  const router = useRouter()
+  const { navigate } = useRouter()
 
   const filteredApplications = applications.filter((app) =>
     `${app.first_name} ${app.last_name}`.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -85,7 +85,7 @@ export function ApplicationsTable({ applications, isLoading, onRefresh }: Applic
                 className="pl-10 w-64"
               />
             </div>
-            <Button onClick={() => router.push("/applications/new")}>
+            <Button onClick={() => navigate("/applications/new")}>
               <Plus className="h-4 w-4 mr-2" />
               New Application
             </Button>
@@ -143,7 +143,7 @@ export function ApplicationsTable({ applications, isLoading, onRefresh }: Applic
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
                         <DropdownMenuItem
-                          onClick={() => router.push(`/applications/${application.id}`)}
+                          onClick={() => navigate(`/applications/${application.id}`)}
                         >
                           View Details
                         </DropdownMenuItem>

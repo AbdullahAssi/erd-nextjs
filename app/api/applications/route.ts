@@ -1,10 +1,17 @@
 import { NextRequest, NextResponse } from "next/server"
-import { getServerSession } from "next-auth"
-import { authConfig } from "@/lib/auth/auth.config"
+
+// Helper function to get token from request headers
+function getTokenFromRequest(request: NextRequest): string | null {
+  const authHeader = request.headers.get("authorization")
+  if (!authHeader || !authHeader.startsWith("Bearer ")) {
+    return null
+  }
+  return authHeader.substring(7)
+}
 
 export async function GET(request: NextRequest) {
-  const session = await getServerSession(authConfig)
-  if (!session || !session.user) {
+  const token = getTokenFromRequest(request)
+  if (!token) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
   }
 
@@ -20,7 +27,7 @@ export async function GET(request: NextRequest) {
     // Forward to existing backend API
     const response = await fetch(`${process.env.BACKEND_URL}/applications`, {
       headers: {
-        Authorization: `Bearer ${(session.user as any).accessToken || ''}`,
+        Authorization: `Bearer ${token}`,
         "Content-Type": "application/json",
       },
     })
@@ -40,8 +47,8 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
-  const session = await getServerSession(authConfig)
-  if (!session || !session.user) {
+  const token = getTokenFromRequest(request)
+  if (!token) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
   }
 
@@ -51,7 +58,7 @@ export async function POST(request: NextRequest) {
     const response = await fetch(`${process.env.BACKEND_URL}/applications`, {
       method: "POST",
       headers: {
-        Authorization: `Bearer ${(session.user as any).accessToken || ''}`,
+        Authorization: `Bearer ${token}`,
         "Content-Type": "application/json",
       },
       body: JSON.stringify(body),

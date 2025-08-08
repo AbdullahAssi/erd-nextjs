@@ -13,7 +13,7 @@ export const apiClient = axios.create({
 apiClient.interceptors.request.use(
   (config) => {
     if (typeof window !== "undefined") {
-      const token = localStorage.getItem("auth_token")
+      const token = localStorage.getItem("etd_auth_token")
       if (token) {
         config.headers.Authorization = `Bearer ${token}`
       }
@@ -32,7 +32,8 @@ apiClient.interceptors.response.use(
     if (error.response?.status === 401) {
       // Handle unauthorized access
       if (typeof window !== "undefined") {
-        localStorage.removeItem("auth_token")
+        localStorage.removeItem("etd_auth_token")
+        localStorage.removeItem("etd_user_data")
         window.location.href = "/login"
       }
     }

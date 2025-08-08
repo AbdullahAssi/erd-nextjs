@@ -3,7 +3,7 @@
 import { useState } from "react"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
-import { useRouter } from "next/navigation"
+import { useRouter } from "@/lib/routing/router"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -16,7 +16,7 @@ import { applicationAPI } from "@/lib/api/applications"
 export function CitizenForm() {
   const [isLoading, setIsLoading] = useState(false)
   const [isFetchingData, setIsFetchingData] = useState(false)
-  const router = useRouter()
+  const { navigate } = useRouter()
 
   const form = useForm<CitizenFormData>({
     resolver: zodResolver(citizenSchema),
@@ -69,7 +69,7 @@ export function CitizenForm() {
     try {
       const application = await applicationAPI.create(data)
       showNotification.success("Application created successfully")
-      router.push(`/applications/${application.id}`)
+      navigate(`/applications/${application.id}`)
     } catch (error) {
       showNotification.error("Failed to create application")
     } finally {

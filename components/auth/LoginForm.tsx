@@ -1,16 +1,16 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect, useCallback } from "react"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { z } from "zod"
-import { useRouter } from "next/navigation"
+import { useAuth } from "@/lib/auth/context"
+import { useRouter } from "@/lib/routing/router"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { showNotification } from "@/lib/utils/notifications"
-import { useAuthStore } from "@/lib/stores/auth-store"
 
 const loginSchema = z.object({
   email: z.string().email("Please enter a valid email address"),
@@ -21,8 +21,8 @@ type LoginFormData = z.infer<typeof loginSchema>
 
 export function LoginForm() {
   const [isLoading, setIsLoading] = useState(false)
-  const router = useRouter()
-  const login = useAuthStore((state) => state.login)
+  const { login, error, clearError, user, isAuthenticated } = useAuth()
+  const { navigate } = useRouter()
 
   const form = useForm<LoginFormData>({
     resolver: zodResolver(loginSchema),
@@ -32,37 +32,42 @@ export function LoginForm() {
     },
   })
 
+  const navigateToRoleDashboard = useCallback((role: string) => {
+    switch (role) {
+      case "ADMIN":
+        navigate("/dashboard/admin")
+        break
+      case "AGENCY":
+        navigate("/dashboard/agency")
+        break
+      case "MINISTRY":
+        navigate("/dashboard/fm")
+        break
+      case "MISSION_OPERATOR":
+        navigate("/dashboard/hq")
+        break
+      default:
+        navigate("/dashboard/admin")
+    }
+  }, [navigate])
+
+  // Redirect if already authenticated
+  useEffect(() => {
+    if (isAuthenticated && user) {
+      navigateToRoleDashboard(user.role)
+    }
+  }, [isAuthenticated, user, navigateToRoleDashboard])
+
   const onSubmit = async (data: LoginFormData) => {
     setIsLoading(true)
+    clearError()
+    
     try {
-      const result = await login(data.email, data.password)
-      if (result.success) {
-        showNotification.success("Login successful")
-        // Redirect based on user role
-        const user = useAuthStore.getState().user
-        if (user) {
-          switch (user.role) {
-            case "ADMIN":
-              router.push("/admin")
-              break
-            case "AGENCY":
-              router.push("/agency")
-              break
-            case "MINISTRY":
-              router.push("/ministry")
-              break
-            case "MISSION_OPERATOR":
-              router.push("/hq")
-              break
-            default:
-              router.push("/admin")
-          }
-        }
-      } else {
-        showNotification.error(result.error || "Login failed")
-      }
-    } catch (error) {
-      showNotification.error("An error occurred during login")
+      await login(data.email, data.password)
+      showNotification.success("Login successful")
+      // Navigation will be handled by the useEffect above
+    } catch (err) {
+      // Error is handled by the auth context
     } finally {
       setIsLoading(false)
     }
@@ -81,6 +86,11 @@ export function LoginForm() {
         </CardHeader>
         <CardContent>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+            {error && (
+              <div className="p-3 text-sm text-red-600 bg-red-50 border border-red-200 rounded-md">
+                {error}
+              </div>
+            )}
             <div className="space-y-2">
               <Label htmlFor="email">Email</Label>
               <Input
@@ -119,6 +129,18 @@ export function LoginForm() {
               {isLoading ? "Signing in..." : "Sign in"}
             </Button>
           </form>
+          
+          {/* Test credentials info */}
+          <div className="mt-6 pt-6 border-t">
+            <p className="text-sm text-gray-600 mb-3 text-center font-semibold">Test Credentials:</p>
+            <div className="space-y-2 text-xs text-gray-500">
+              <p><strong>Admin:</strong> admin@test.com / password</p>
+              <p><strong>Agency:</strong> agency@test.com / password</p>
+              <p><strong>Ministry:</strong> ministry@test.com / password</p>
+              <p><strong>HQ:</strong> hq@test.com / password</p>
+            </div>
+          </div>
+
         </CardContent>
       </Card>
     </div>
