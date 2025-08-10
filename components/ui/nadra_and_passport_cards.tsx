@@ -1,6 +1,6 @@
 // --- IdentityComparisonCards.tsx (can live in same file) ---
 import Image from "next/image"
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 // import { Input } from "@/components/ui/input"
@@ -79,10 +79,65 @@ function mapPassportToDetails(p: PassportApiResponse): PersonDetails {
   }
 }
 
-export function IdentityComparisonCards({ citizenId }: { citizenId: string }) {
+interface IdentityComparisonCardsProps {
+  citizenId: string
+  fetchedPassportData?: PassportApiResponse | null
+  fetchedNadraData?: any | null
+}
+
+export function IdentityComparisonCards({ 
+  citizenId, 
+  fetchedPassportData, 
+  fetchedNadraData 
+}: IdentityComparisonCardsProps) {
   const [loading, setLoading] = useState(false)
   const [nadra, setNadra] = useState<PersonDetails | null>(null)
   const [passport, setPassport] = useState<PersonDetails | null>(null)
+
+
+
+  // Update cards when fetched data is provided as props
+  useEffect(() => {
+    if (fetchedPassportData) {
+      const mappedPassportData = mapPassportToDetails(fetchedPassportData)
+      setPassport(mappedPassportData)
+    } else {
+      setPassport(null)
+    }
+    
+    if (fetchedNadraData) {
+      // Check if this is actually passport data (since NADRA API is not implemented yet)
+      if (fetchedNadraData.citizen_no || fetchedNadraData.first_names) {
+        // This is passport data, map it for NADRA display
+        const nadraMappedData = mapPassportToDetails(fetchedNadraData)
+        const finalNadraData = {
+          ...nadraMappedData,
+          // For NADRA display, we might want to show some fields differently
+          // or add placeholder for mother_name since passport doesn't have it
+          mother_name: "Not available in passport data"
+        }
+        setNadra(finalNadraData)
+      } else {
+        // This is actual NADRA data (when implemented in future)
+        setNadra({
+          first_name: fetchedNadraData.first_name,
+          last_name: fetchedNadraData.last_name,
+          father_name: fetchedNadraData.father_name,
+          mother_name: fetchedNadraData.mother_name,
+          gender: fetchedNadraData.gender,
+          pakistan_city: fetchedNadraData.pakistan_city,
+          date_of_birth: fetchedNadraData.date_of_birth,
+          birth_country: fetchedNadraData.pakistan_city,
+          birth_city: fetchedNadraData.pakistan_city,
+          profession: fetchedNadraData.profession,
+          pakistan_address: fetchedNadraData.pakistan_address,
+          photographBase64: null,
+        })
+      }
+    } else {
+      setNadra(null)
+    }
+  }, [fetchedPassportData, fetchedNadraData])
 
   const fetchBoth = async () => {
     if (!/^\d{13}$/.test(citizenId)) {
@@ -138,6 +193,7 @@ export function IdentityComparisonCards({ citizenId }: { citizenId: string }) {
 
   return (
     <div className="mt-6">
+      
       {/* <div className="mb-2 flex justify-end">
         <Button type="button" onClick={fetchBoth} disabled={loading || !/^\d{13}$/.test(citizenId)}>
           {loading ? "Fetching..." : "Fetch Details"}
@@ -148,7 +204,10 @@ export function IdentityComparisonCards({ citizenId }: { citizenId: string }) {
         {/* NADRA */}
         <Card className="relative">
           <CardHeader>
-            <CardTitle className="text-2xl font-bold text-center">Nadra Details</CardTitle>
+            <CardTitle className="text-2xl font-bold text-center">
+              Nadra Details {fetchedNadraData && (fetchedNadraData.citizen_no || fetchedNadraData.first_names) && 
+                <span className="text-sm text-muted-foreground">(Passport Data)</span>}
+            </CardTitle>
           </CardHeader>
           <CardContent>
             <div className="grid grid-cols-12 gap-4">
@@ -216,7 +275,8 @@ export function IdentityComparisonCards({ citizenId }: { citizenId: string }) {
         </Card>
       </div>
       <p className="mt-2 text-xs text-muted-foreground">
-        Note: If any API field is missing, “Nil” is shown. If photo is unavailable, a neutral placeholder is displayed.
+        Note: If any API field is missing, "Nil" is shown. If photo is unavailable, a neutral placeholder is displayed. 
+        NADRA card currently shows passport data since NADRA API is not yet implemented.
       </p>
     </div>
   )

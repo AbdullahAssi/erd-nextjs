@@ -13,6 +13,35 @@ export interface User {
 
 export type UserRole = 'ADMIN' | 'MINISTRY' | 'AGENCY' | 'MISSION_OPERATOR'
 
+// NADRA and Passport API Response types
+export interface PassportApiResponse {
+  token_id: string | null
+  first_names: string
+  last_name: string
+  father_first_names: string
+  father_last_name: string
+  spouse_birthname: string | null
+  birthcity: string
+  birthcountry: string
+  birthdate: string
+  gender: string
+  qualification: string
+  religion: string
+  passport_no: string
+  booklet_no: string
+  citizen_no: string
+  issue_date: string
+  expiry_date: string
+  active_p: string
+  profession: string
+  photograph: string
+  old_passport_no: string
+  other_passport_no: string
+  other_citizenships: string
+  guardian_first_names: string
+  guardian_last_name: string
+}
+
 export interface Application {
   id: string
   status: ApplicationStatus
@@ -74,6 +103,15 @@ export interface Application {
   etdExpiryDate?: string
   blacklistCheckPassed?: boolean
   reviewedAt?: string
+  // NADRA and Passport data
+  nadra_data?: PassportApiResponse[]
+  passport_data?: PassportApiResponse[]
+  nadraResponse?: any
+  passportResponse?: any
+  nadraData?: any
+  passportData?: any
+  nadra_data_stored?: boolean
+  passport_data_stored?: boolean
 }
 
 export interface ApplicationAttachment {

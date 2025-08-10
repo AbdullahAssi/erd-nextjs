@@ -424,7 +424,7 @@ export default function ApplicationViewPage() {
             {application.image && (
               <div className="mb-6">
                 <Section title="Photograph">
-                  <div className="flex justify-center">
+                  <div className="flex justify-left">
                     <div className="border-2 border-gray-300 rounded-lg p-2 bg-white">
                       <img
                         src={`data:image/jpeg;base64,${application.image}`}
@@ -471,70 +471,7 @@ export default function ApplicationViewPage() {
               </Section>
             </div>
 
-            {/* Blacklist Check Flag - Highlighted Section */}
-            {application.blacklistCheckPassed !== undefined && (
-              <div className="mt-6">
-                <div className={`p-4 rounded-lg border-2 ${application.blacklistCheckPassed
-                    ? 'bg-green-50 border-green-300'
-                    : 'bg-red-50 border-red-300'
-                  }`}>
-                  <div className="flex items-center gap-3">
-                    <div className={`p-2 rounded-full ${application.blacklistCheckPassed
-                        ? 'bg-green-100 text-green-600'
-                        : 'bg-red-100 text-red-600'
-                      }`}>
-                      {application.blacklistCheckPassed ? (
-                        <CheckCircle className="h-5 w-5" />
-                      ) : (
-                        <XCircle className="h-5 w-5" />
-                      )}
-                    </div>
-                    <div>
-                      <h4 className={`font-semibold ${application.blacklistCheckPassed
-                          ? 'text-green-800'
-                          : 'text-red-800'
-                        }`}>
-                        Blacklist Check Status
-                      </h4>
-                      <p className={`text-sm ${application.blacklistCheckPassed
-                          ? 'text-green-700'
-                          : 'text-red-700'
-                        }`}>
-                        {application.blacklistCheckPassed
-                          ? 'Passed - No blacklist issues found'
-                          : 'Failed - Blacklist issues detected (Application still approved)'
-                        }
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {/* Rejection Reason - Highlighted Section */}
-            {application.status === "REJECTED" && application.rejectionReason && (
-              <div className="mt-6">
-                <div className="p-4 rounded-lg border-2 bg-red-50 border-red-300">
-                  <div className="flex items-start gap-3">
-                    <div className="p-2 rounded-full bg-red-100 text-red-600 mt-1">
-                      <XCircle className="h-5 w-5" />
-                    </div>
-                    <div className="flex-1">
-                      <h4 className="font-semibold text-red-800 mb-2">
-                        Application Rejected
-                      </h4>
-                      <div className="bg-white p-3 rounded border border-red-200">
-                        <p className="text-sm text-gray-600 mb-1">Rejection Reason:</p>
-                        <p className="text-red-800 font-medium">
-                          {application.rejectionReason}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            )}
-
+           
             <div className="mt-6">
               <Section title="Request & Flags">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

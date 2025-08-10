@@ -24,6 +24,9 @@ export function CitizenForm() {
   const [isFetchingData, setIsFetchingData] = useState(false)
   const [passportPhoto, setPassportPhoto] = useState<string | null>(null)
   const [imageBase64, setImageBase64] = useState<string>("")
+  // Add state to store fetched data for the comparison cards
+  const [fetchedPassportData, setFetchedPassportData] = useState<any>(null)
+  const [fetchedNadraData, setFetchedNadraData] = useState<any>(null)
   // Removed uploadedImage state as it's not being used
   const router = useRouter()
   const { user } = useAuthStore()
@@ -64,10 +67,10 @@ export function CitizenForm() {
       // File uploaded successfully
       const base64 = await convertFileToBase64(file)
       setImageBase64(base64)
-      form.setValue("image", base64)
+      // form.setValue("image", base64)
 
-      // Set passport photo for display
-      setPassportPhoto(`data:${file.type};base64,${base64}`)
+      // // Set passport photo for display
+      // setPassportPhoto(`data:${file.type};base64,${base64}`)
 
       showNotification.success("Image uploaded successfully")
     } catch {
@@ -160,10 +163,19 @@ export function CitizenForm() {
     }
 
     setIsFetchingData(true)
+    // Clear previous data when starting a new fetch
+    setFetchedPassportData(null)
+    setFetchedNadraData(null)
+    
     try {
       // Try passport API first
       const passportData = await passportAPI.getCitizenData(citizenId)
       const mappedData = mapPassportDataToForm(passportData)
+
+      // Store the fetched passport data for the comparison cards
+      setFetchedPassportData(passportData)
+      // Since NADRA API is not implemented yet, show passport data in NADRA card too
+      setFetchedNadraData(passportData)
 
       // Update form with mapped data (skip empty values)
       Object.entries(mappedData).forEach(([key, value]) => {
@@ -176,6 +188,8 @@ export function CitizenForm() {
       if (passportData.photograph) {
         setPassportPhoto(`data:image/jpeg;base64,${passportData.photograph}`)
         setImageBase64(passportData.photograph)
+        // Also set the image in the form
+        form.setValue("image", passportData.photograph)
       }
 
       showNotification.success("Data fetched successfully from Passport API")
@@ -184,6 +198,12 @@ export function CitizenForm() {
       try {
         // Fallback to NADRA API
         const data = await nadraAPI.getCitizenData(citizenId)
+        
+        // Store the fetched NADRA data for the comparison cards
+        // setFetchedNadraData(data)
+        // Clear passport data since NADRA succeeded
+        // setFetchedPassportData(null)
+        
         form.reset(data)
         setPassportPhoto(null) // Clear any previous photo
         setImageBase64("") // Clear base64 image
@@ -209,6 +229,10 @@ export function CitizenForm() {
         return
       }
 
+      // Prepare NADRA and Passport data arrays
+      const nadraData = fetchedNadraData ? [fetchedNadraData] : []
+      const passportData = fetchedPassportData ? [fetchedPassportData] : []
+
       // Ensure status is always set to DRAFT for new applications and handle optional fields
       const applicationData = {
         ...data,
@@ -221,8 +245,12 @@ export function CitizenForm() {
         currency: data.currency || "",
         securityDeposit: data.securityDeposit || "",
         investor: data.investor || "",
-        amount: data.amount || 0
+        amount: data.amount || 0,
+        // Include NADRA and Passport data arrays
+        nadra_data: nadraData,
+        passport_data: passportData
       }
+      
       const application = await applicationAPI.create(applicationData)
       showNotification.success("Application created successfully")
 
@@ -283,18 +311,24 @@ export function CitizenForm() {
                 </Button>
               </div>
               {/* Nadra and Passport Details Tabs */}
-              <IdentityComparisonCards citizenId={form.watch("citizen_id")} /> 
+              <IdentityComparisonCards 
+                citizenId={form.watch("citizen_id")} 
+                fetchedPassportData={fetchedPassportData}
+                fetchedNadraData={fetchedPassportData}
+              />
+              
+
 
               {/* Image Upload Section */}
               <div className="bg-gray-50 p-4 rounded-lg">
                 <Label className="text-lg font-semibold mb-4 block">Photograph *</Label>
 
                 {/* Image Display */}
-                {passportPhoto && (
+                {(passportPhoto || imageBase64) && (
                   <div className="flex justify-center mb-4">
                     <div className="border-2 border-gray-300 rounded-lg p-2 bg-white">
                       <Image
-                        src={passportPhoto}
+                        src={passportPhoto || `data:image/jpeg;base64,${imageBase64}`}
                         alt="Citizen Photo"
                         width={128}
                         height={160}
@@ -328,17 +362,19 @@ export function CitizenForm() {
                     </p>
                   )}
 
-                  {imageBase64 && (
+                  {(passportPhoto || imageBase64) && (
                     <p className="text-sm text-green-600">
                       ✓ Image ready for submission (Base64 format)
                     </p>
                   )}
+                  
+
                 </div>
               </div>
 
             
-              {/* Personal Information */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {/* {/* Personal Information */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4"> 
                 <div>
                   <Label htmlFor="first_name">First Name</Label>
                   <Input id="first_name" {...form.register("first_name")} />
@@ -362,15 +398,15 @@ export function CitizenForm() {
                 <div>
                   <Label htmlFor="date_of_birth">Date of Birth</Label>
                   <Input id="date_of_birth" type="date" {...form.register("date_of_birth")} />
-                </div>
-                {/* <div>
+                </div> 
+               {/* <div>
                   <Label htmlFor="nationality">Nationality</Label>
                   <Input id="nationality" {...form.register("nationality")} />
-                </div> */}
-              </div>
+                </div>  */}
+              </div> 
 
               {/* Address & Birth Information */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                   <Label htmlFor="birth_country">Birth Country</Label>
                   <Input id="birth_country" {...form.register("birth_country")} />
@@ -391,7 +427,7 @@ export function CitizenForm() {
                   <Label htmlFor="pakistan_address">Address</Label>
                   <Input id="pakistan_address" {...form.register("pakistan_address")} />
                 </div>
-              </div>
+              </div> 
 
               {/* Physical Characteristics */}
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">

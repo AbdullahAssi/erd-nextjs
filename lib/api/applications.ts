@@ -76,6 +76,15 @@ const transformApplicationData = (apiData: any): Application => {
     etdExpiryDate: apiData.etd_expiry_date,
     blacklistCheckPassed: apiData.blacklist_check_passed,
     reviewedAt: apiData.reviewed_at,
+    // NADRA and Passport data
+    nadra_data: apiData.nadra_data || [],
+    passport_data: apiData.passport_data || [],
+    nadraResponse: apiData.nadraResponse,
+    passportResponse: apiData.passportResponse,
+    nadraData: apiData.nadraData,
+    passportData: apiData.passportData,
+    nadra_data_stored: apiData.nadra_data_stored,
+    passport_data_stored: apiData.passport_data_stored,
   }
 }
 
@@ -106,6 +115,10 @@ export interface CreateApplicationData {
   is_fia_blacklist: boolean
   status: string
   securityDeposit: string
+  image?: string
+  // NADRA and Passport data arrays
+  nadra_data?: any[]
+  passport_data?: any[]
 }
 
 
