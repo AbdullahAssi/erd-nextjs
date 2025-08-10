@@ -17,6 +17,7 @@ import { nadraAPI } from "@/lib/api/nadra"
 import { passportAPI, type PassportApiResponse } from "@/lib/api/passport"
 import { useAuthStore } from "@/lib/stores/auth-store"
 import { DGIPHeaderWithWatermarks } from "@/components/ui/dgip_header_watermarks"
+import { IdentityComparisonCards } from "@/components/ui/nadra_and_passport_cards"
 
 export function CitizenForm() {
   const [isLoading, setIsLoading] = useState(false)
@@ -188,8 +189,8 @@ export function CitizenForm() {
         setImageBase64("") // Clear base64 image
         showNotification.success("Data fetched successfully from NADRA API (no photo available - please upload manually)")
       } catch (nadraError: unknown) {
-        const errorMessage = nadraError instanceof Error 
-          ? nadraError.message 
+        const errorMessage = nadraError instanceof Error
+          ? nadraError.message
           : "Failed to fetch data from both Passport and NADRA APIs"
         showNotification.error(errorMessage)
       }
@@ -271,6 +272,7 @@ export function CitizenForm() {
                     {...form.register("citizen_id")}
                   />
                 </div>
+
                 <Button
                   type="button"
                   onClick={handleGetData}
@@ -280,6 +282,8 @@ export function CitizenForm() {
                   {isFetchingData ? "Fetching..." : "Get Data"}
                 </Button>
               </div>
+              {/* Nadra and Passport Details Tabs */}
+              <IdentityComparisonCards citizenId={form.watch("citizen_id")} /> 
 
               {/* Image Upload Section */}
               <div className="bg-gray-50 p-4 rounded-lg">
@@ -320,7 +324,7 @@ export function CitizenForm() {
 
                   {!passportPhoto && !imageBase64 && (
                     <p className="text-sm text-gray-600">
-                      No image available from passport API. Please upload a photo manually.
+                      Please upload a photo manually.
                     </p>
                   )}
 
@@ -332,6 +336,7 @@ export function CitizenForm() {
                 </div>
               </div>
 
+            
               {/* Personal Information */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
