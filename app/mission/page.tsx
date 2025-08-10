@@ -144,7 +144,7 @@ export default function MissionOperatorDashboard() {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center justify-between">
-              My Applications
+              Applications
               <div className="text-sm text-gray-500 font-normal">
                 Region: {user?.state}
               </div>

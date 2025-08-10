@@ -465,7 +465,8 @@ export default function ApplicationViewPage() {
           </div>
 
                      {/* Blacklist Check Flag - Highlighted Section */}
-           {application.blacklistCheckPassed !== undefined && (
+           {/* Only show blacklist status when NOT in DRAFT status and provided by ministry/HQ */}
+           {application.status !== "DRAFT" && application.blacklistCheckPassed !== undefined && (
              <div className="mt-6">
                <div className={`p-4 rounded-lg border-2 ${
                  application.blacklistCheckPassed 
@@ -564,7 +565,7 @@ export default function ApplicationViewPage() {
           </div>
 
           {/* ETD Information - Only show for approved applications */}
-          {application.status === "APPROVED" && (application.etdIssueDate || application.etdExpiryDate || application.blacklistCheckPassed !== undefined) && (
+          {application.status === "APPROVED" && (application.etdIssueDate || application.etdExpiryDate) && (
             <div className="mt-6">
               <Section title="Emergency Travel Document (ETD) Information">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -573,12 +574,6 @@ export default function ApplicationViewPage() {
                   )}
                   {application.etdExpiryDate && (
                     <GridItem label="ETD Expiry Date" value={formatDate(application.etdExpiryDate)} />
-                  )}
-                  {application.blacklistCheckPassed !== undefined && (
-                    <GridItem 
-                      label="Blacklist Check Status" 
-                      value={application.blacklistCheckPassed ? "Passed" : "Failed (Still Approved)"} 
-                    />
                   )}
                   {application.reviewedAt && (
                     <GridItem label="Reviewed At" value={formatDateTime(application.reviewedAt)} />

@@ -1,5 +1,5 @@
 import { create } from "zustand"
-import { persist } from "zustand/middleware"
+import { persist, createJSONStorage, StateStorage } from "zustand/middleware"
 import { authAPI } from "../api/auth"
 import { cookieUtils } from "../utils/cookies"
 
@@ -18,13 +18,60 @@ interface AuthState {
   isAuthenticated: boolean
   isLoading: boolean
   isVerifying: boolean
-  // region?: string;
   login: (email: string, password: string) => Promise<{ success: boolean; error?: string }>
   logout: () => Promise<void>
   verifyToken: () => Promise<void>
   setUser: (user: User) => void
   setToken: (token: string) => void
 }
+
+// SSR-safe storage implementation
+const createSSRSafeStorage = (): StateStorage => {
+  if (typeof window === 'undefined') {
+    // Return no-op storage for SSR
+    return {
+      getItem: () => null,
+      setItem: () => {},
+      removeItem: () => {},
+    }
+  }
+  
+  // Return localStorage for client-side
+  return {
+    getItem: (name: string) => {
+      try {
+        return localStorage.getItem(name)
+      } catch {
+        return null
+      }
+    },
+    setItem: (name: string, value: string) => {
+      try {
+        localStorage.setItem(name, value)
+      } catch {
+        // Ignore localStorage errors (e.g., quota exceeded)
+      }
+    },
+    removeItem: (name: string) => {
+      try {
+        localStorage.removeItem(name)
+      } catch {
+        // Ignore localStorage errors
+      }
+    },
+  }
+}
+
+// Hydration store to track rehydration state
+interface HydrationState {
+  hasHydrated: boolean
+  setHasHydrated: (hasHydrated: boolean) => void
+}
+
+export const useHydrationStore = create<HydrationState>((set) => ({
+  hasHydrated: false,
+  setHasHydrated: (hasHydrated: boolean) => set({ hasHydrated }),
+}))
 
 export const useAuthStore = create<AuthState>()(
   persist(
@@ -34,6 +81,7 @@ export const useAuthStore = create<AuthState>()(
       isAuthenticated: false,
       isLoading: true,
       isVerifying: false,
+      
       login: async (email: string, password: string) => {
         try {
           const data = await authAPI.login({ email, password })
@@ -53,6 +101,7 @@ export const useAuthStore = create<AuthState>()(
           return { success: false, error: message }
         }
       },
+      
       logout: async () => {
         try {
           await authAPI.logout()
@@ -70,6 +119,7 @@ export const useAuthStore = create<AuthState>()(
           })
         }
       },
+      
       verifyToken: async () => {
         const { token, isVerifying } = get()
         
@@ -111,9 +161,11 @@ export const useAuthStore = create<AuthState>()(
           })
         }
       },
+      
       setUser: (user: User) => {
         set({ user })
       },
+      
       setToken: (token: string) => {
         // Store token in both localStorage (via Zustand persist) and cookie (for server-side)
         cookieUtils.set('auth-token', token, { persistent: true })
@@ -122,6 +174,7 @@ export const useAuthStore = create<AuthState>()(
     }),
     {
       name: "auth-storage",
+      storage: createJSONStorage(() => createSSRSafeStorage()),
       partialize: (state) => ({ 
         user: state.user, 
         token: state.token,
@@ -129,8 +182,13 @@ export const useAuthStore = create<AuthState>()(
       }),
       onRehydrateStorage: () => {
         // Called right after rehydration completes
-        return () => {
-          const state = useAuthStore.getState()
+        return (state) => {
+          if (!state) {
+            console.log('Auth rehydration - no state found')
+            useHydrationStore.getState().setHasHydrated(true)
+            return
+          }
+
           let { token, user, isAuthenticated } = state
           
           console.log('Auth rehydration - localStorage token:', !!token)
@@ -168,6 +226,9 @@ export const useAuthStore = create<AuthState>()(
               token: null
             })
           }
+          
+          // Mark hydration as complete
+          useHydrationStore.getState().setHasHydrated(true)
         }
       },
     }

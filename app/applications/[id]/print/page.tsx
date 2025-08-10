@@ -111,10 +111,6 @@ export default function PrintApplicationPage() {
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="font-medium text-gray-700">Nationality:</label>
-                <p className="text-gray-900">{application.nationality}</p>
-              </div>
-              <div>
                 <label className="font-medium text-gray-700">Profession:</label>
                 <p className="text-gray-900">{application.profession}</p>
               </div>
@@ -216,7 +212,8 @@ export default function PrintApplicationPage() {
       </div>
 
       {/* Blacklist Check Flag - Highlighted Section */}
-      {application.blacklistCheckPassed !== undefined && (
+      {/* Only show blacklist status when NOT in DRAFT status and provided by ministry/HQ */}
+      {application.status !== "DRAFT" && application.blacklistCheckPassed !== undefined && (
         <div className="mb-8">
           <div className={`p-4 rounded-lg border-2 ${
             application.blacklistCheckPassed 

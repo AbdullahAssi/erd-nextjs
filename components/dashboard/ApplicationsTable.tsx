@@ -102,7 +102,7 @@ export function ApplicationsTable({
     <Card>
       <CardHeader>
         <div className="flex items-center justify-between">
-          <CardTitle>Applications</CardTitle>
+          <CardTitle></CardTitle>
           <div className="flex items-center gap-4">
             <div className="relative">
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
@@ -131,7 +131,7 @@ export function ApplicationsTable({
                 <th className="text-left p-3 font-medium">Applicant</th>
                 <th className="text-left p-3 font-medium">CNIC</th>
                 <th className="text-left p-3 font-medium">Status</th>
-                <th className="text-left p-3 font-medium">Flags</th>
+                {/* <th className="text-left p-3 font-medium">Flags</th> */}
                 <th className="text-left p-3 font-medium">Created</th>
                 {userRole === 'AGENCY' && (
                   <th className="text-left p-3 font-medium">Verification Document</th>
@@ -178,20 +178,7 @@ export function ApplicationsTable({
                       {formatStatus(application.status)}
                     </Badge>
                   </td>
-                  <td className="p-3">
-                    <div className="flex flex-col gap-1">
-                      {/* Blacklist Check Flag */}
-                      {application.blacklistCheckPassed !== undefined && (
-                        <Badge 
-                          variant={application.blacklistCheckPassed ? "default" : "destructive"}
-                          className="text-xs px-2 py-1"
-                        >
-                          {application.blacklistCheckPassed ? "Passed" : "Failed"}
-                        </Badge>
-                      )}
-                  
-                    </div>
-                  </td>
+                 
                   <td className="p-3 text-sm text-gray-500">
                     {formatDate(application.createdAt)}
                   </td>
